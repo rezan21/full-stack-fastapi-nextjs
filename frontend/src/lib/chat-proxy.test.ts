@@ -158,6 +158,23 @@ describe("a run", () => {
     })
   })
 
+  test("carries the browser's timezone to the API", async () => {
+    const requests = stubFetch(() => sse("data: {}\n\n"))
+
+    await proxyChatRun(run({ timezone: "Europe/London" }))
+
+    expect(JSON.parse(requests[0].body).timezone).toBe("Europe/London")
+  })
+
+  test("refuses a timezone over the length limit", async () => {
+    const requests = stubFetch(() => sse("data: {}\n\n"))
+
+    const response = await proxyChatRun(run({ timezone: "x".repeat(65) }))
+
+    expect(response.status).toBe(400)
+    expect(requests).toHaveLength(0)
+  })
+
   test("carries a browser tool's answer to the API", async () => {
     const requests = stubFetch(() => sse("data: {}\n\n"))
     await proxyChatRun(

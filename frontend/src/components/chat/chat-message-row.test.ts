@@ -58,6 +58,16 @@ describe("ChatMessageRow", () => {
     expect(html).toContain('data-message-id="u1"')
   })
 
+  test("leaves the times and the day dividers to the browser, which knows the viewer's timezone", () => {
+    const html = draw(
+      user("Hi there"),
+      assistant([{ type: "text", text: "Hello" }]),
+    )
+
+    expect(html).not.toContain("<time")
+    expect(html).not.toMatch(/Today|Yesterday/)
+  })
+
   test("offers to copy a user's message, shown while it is hovered or focused", () => {
     const html = draw(user("Hi there"))
 

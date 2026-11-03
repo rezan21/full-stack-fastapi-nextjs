@@ -10,6 +10,7 @@ MAX_TOOL_RESULT_CHARS = 2000
 MAX_CLIENT_TOOLS = 10
 MAX_ANSWERS = 10
 MAX_INTERRUPT_ID_CHARS = 100
+MAX_TIMEZONE_CHARS = 64
 
 
 class ConversationPublic(SQLModel):
@@ -56,6 +57,7 @@ class ChatRun(SQLModel):
     resume: Annotated[list[ChatRunResume], PydanticField(max_length=MAX_ANSWERS)] = (
         Field(default_factory=list)
     )
+    timezone: str | None = Field(default=None, max_length=MAX_TIMEZONE_CHARS)
 
 
 class ChatMessagePublic(SQLModel):

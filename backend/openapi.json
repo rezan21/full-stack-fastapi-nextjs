@@ -180,6 +180,18 @@
             "title": "Threadid",
             "type": "string"
           },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
           "tools": {
             "items": {
               "$ref": "#/components/schemas/ChatRunTool"

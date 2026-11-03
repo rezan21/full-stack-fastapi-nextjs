@@ -118,6 +118,10 @@ export type ChatRun = {
      */
     threadId: string;
     /**
+     * Timezone
+     */
+    timezone?: string | null;
+    /**
      * Tools
      */
     tools?: Array<ChatRunTool>;

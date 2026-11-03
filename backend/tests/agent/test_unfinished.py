@@ -55,7 +55,11 @@ async def test_the_next_run_sees_the_cut_off_reply_and_that_it_was_stopped() -> 
         )
     )
 
-    assert [(m.type, m.content) for m in recorder.seen[0] if m.type != "system"] == [
+    assert [
+        (m.type, m.content)
+        for m in recorder.seen[0]
+        if m.type != "system" and m.additional_kwargs.get(notes.NOTE_TAG) != "sent_at"
+    ] == [
         ("human", "tell me a story"),
         ("ai", "Once upon a time"),
         ("human", notes.reply_stopped().content),

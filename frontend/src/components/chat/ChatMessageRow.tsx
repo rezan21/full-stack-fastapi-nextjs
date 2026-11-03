@@ -21,6 +21,7 @@ import {
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Message, MessageContent } from "@/components/ui/message"
 import { AssistantText } from "./AssistantText"
+import { DayDivider } from "./DayDivider"
 import { MessageActionBar } from "./MessageActionBar"
 
 const groupBy = groupPartByType({
@@ -32,6 +33,10 @@ const groupBy = groupPartByType({
 // One message of the conversation, read from the message the thread provides.
 export function ChatMessageRow() {
   const isUser = useAuiState((s) => s.message.role === "user")
+  const createdAt = useAuiState((s) => s.message.createdAt)
+  const previousAt = useAuiState(
+    (s) => s.thread.messages[s.message.index - 1]?.createdAt,
+  )
   const isBlank = useAuiState(
     (s) =>
       s.message.status?.type !== "running" &&
@@ -45,14 +50,17 @@ export function ChatMessageRow() {
   if (isBlank) return null
 
   return (
-    <MessagePrimitive.Root
-      render={<Message align={isUser ? "end" : "start"} />}
-    >
-      <MessageContent>
-        {isUser ? <UserParts /> : <AssistantParts />}
-        <MessageActionBar />
-      </MessageContent>
-    </MessagePrimitive.Root>
+    <>
+      <DayDivider date={createdAt} previous={previousAt} />
+      <MessagePrimitive.Root
+        render={<Message align={isUser ? "end" : "start"} />}
+      >
+        <MessageContent>
+          {isUser ? <UserParts /> : <AssistantParts />}
+          <MessageActionBar />
+        </MessageContent>
+      </MessagePrimitive.Root>
+    </>
   )
 }
 

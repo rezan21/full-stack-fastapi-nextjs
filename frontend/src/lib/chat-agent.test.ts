@@ -68,6 +68,17 @@ describe("ChatAgent", () => {
     expect(sent[0].state).toEqual({})
   })
 
+  test("sends the browser's timezone with every run", async () => {
+    const { agent, sent } = agentThatRecords(() => answer("Hi"))
+    agent.addMessage({ id: "u-2", role: "user", content: "first" })
+    await agent.runAgent()
+    agent.addMessage({ id: "u-3", role: "user", content: "second" })
+    await agent.runAgent()
+
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    expect(sent.map((body) => body.timezone)).toEqual([zone, zone])
+  })
+
   test("keeps sending only the newest message after earlier runs", async () => {
     const { agent, sent } = agentThatRecords(() => answer("Hi"))
     agent.addMessage({ id: "u-2", role: "user", content: "first" })

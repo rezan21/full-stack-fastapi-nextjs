@@ -48,8 +48,17 @@ export function ChatView({
   const adapters = useMemo(
     () => ({
       history: {
-        load: async () =>
-          ExportedMessageRepository.fromArray(fromAgUiMessages(history)),
+        load: async () => {
+          const sentAt = new Map(history.map((m) => [m.id, m.created_at]))
+          return ExportedMessageRepository.fromArray(
+            fromAgUiMessages(history).map((message) => {
+              const created = message.id && sentAt.get(message.id)
+              return created
+                ? { ...message, createdAt: new Date(created) }
+                : message
+            }),
+          )
+        },
         append: async () => {},
       },
     }),

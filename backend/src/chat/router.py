@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 
 from src.agent import streaming as agent_streaming
-from src.agent.context import AgentContext
+from src.agent.context import DEFAULT_TIMEZONE, AgentContext
 from src.auth import dependencies as auth_dependencies
 from src.chat import service as chat_service
 from src.chat.dependencies import (
@@ -19,6 +19,7 @@ from src.chat.dependencies import (
 from src.chat.models import Conversation
 from src.chat.schemas import (
     ChatMessagesPublic,
+    ChatRun,
     ConversationPublic,
     ConversationsPublic,
 )
@@ -92,12 +93,15 @@ async def read_messages(
     responses=error_responses(400, 404, 429, 503),
 )
 async def run_chat(
+    body: ChatRun,
     run_input: Annotated[RunAgentInput, Depends(prepare_run)],
     agent: AgentDep,
     current_user: auth_dependencies.CurrentUser,
 ) -> AsyncIterable[ServerSentEvent]:
     """Stream the assistant's reply to a message as AG-UI events."""
-    context = AgentContext(user_id=current_user.id)
+    context = AgentContext(
+        user_id=current_user.id, timezone=body.timezone or DEFAULT_TIMEZONE
+    )
     on_finished = partial(chat_service.record_replies, agent, run_input)
     async for event in agent_streaming.stream_events(
         agent, run_input, context, on_finished

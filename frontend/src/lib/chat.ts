@@ -1,6 +1,9 @@
 import type { ChatMessagePublic } from "@/client"
 
-export type ChatMessage = Pick<ChatMessagePublic, "id" | "role" | "content">
+export type ChatMessage = Pick<
+  ChatMessagePublic,
+  "id" | "role" | "content" | "created_at"
+>
 
 export const GENERIC_CHAT_ERROR = "Something went wrong. Please try again."
 

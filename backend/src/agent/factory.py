@@ -4,6 +4,7 @@ from ag_ui.core import Interrupt, ResumeEntry
 from ag_ui_langgraph import LangGraphAgent
 from copilotkit import LangGraphAGUIAgent
 from deepagents import create_deep_agent
+from langchain.agents.middleware import AgentMiddleware
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.runnables import RunnableConfig
 from langchain_openai import ChatOpenAI
@@ -17,6 +18,7 @@ from src.agent.browser import BrowserToolsMiddleware
 from src.agent.config import ReasoningEffort
 from src.agent.context import AgentContext
 from src.agent.notes import NOTES_PROMPT
+from src.agent.sent_at import SentAtMiddleware
 from src.agent.tools.registry import SERVER_TOOLS
 
 MAX_OUTPUT_TOKENS = 8192
@@ -26,6 +28,9 @@ RECURSION_LIMIT = 30
 SYSTEM_PROMPT = (
     "You are a helpful assistant. Keep answers concise. "
     f"{NOTES_PROMPT} "
+    "A note of type sent_at says when the user sent the message after it, in their timezone, "
+    "and how long after their previous message. "
+    "The note before their latest message tells you the current date and time. "
     "When a tool says the app asks the user for details itself, "
     "call the tool and let the app ask; do not ask for those details in chat."
 )
@@ -92,10 +97,14 @@ def build_agent(
     model: BaseChatModel, checkpointer: BaseCheckpointSaver[Any]
 ) -> LangGraphAgent:
     """Build the chat agent over the model, remembering conversations in the checkpointer."""
+    middleware: list[AgentMiddleware[Any, Any, Any]] = [
+        BrowserToolsMiddleware(),
+        SentAtMiddleware(),
+    ]
     graph = create_deep_agent(
         model=model,
         tools=SERVER_TOOLS,
-        middleware=[BrowserToolsMiddleware()],
+        middleware=middleware,
         system_prompt=SYSTEM_PROMPT,
         context_schema=AgentContext,
         checkpointer=checkpointer,

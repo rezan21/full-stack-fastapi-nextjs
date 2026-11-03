@@ -17,10 +17,12 @@ export class ChatAgent extends HttpAgent {
   }
 
   protected override requestInit(input: RunAgentInput) {
-    return super.requestInit({
+    const run = {
       ...input,
       messages: input.messages.slice(-1),
       state: {},
-    })
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }
+    return super.requestInit(run)
   }
 }

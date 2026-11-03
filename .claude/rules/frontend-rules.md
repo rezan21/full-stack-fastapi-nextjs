@@ -22,6 +22,7 @@ paths:
 - Prefer composition (children/slots) over context as a prop-drilling workaround.
 - Memoise (`useMemo`, `useCallback`, `React.memo`) only for measured cost, not reflexively.
 - `useEffect` is for syncing with external systems only, not for deriving state from props.
+- A value that differs between server and browser, such as a time in the viewer's timezone, renders only after hydration (`useIsClient`), never during server rendering.
 
 ## Reusable Components
 

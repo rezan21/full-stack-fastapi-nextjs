@@ -86,6 +86,7 @@ export const zChatRun = z.object({
     resume: z.array(zChatRunResume).max(10).optional(),
     runId: z.string(),
     threadId: z.string(),
+    timezone: z.string().max(64).nullish(),
     tools: z.array(zChatRunTool).max(10).optional()
 });
 
