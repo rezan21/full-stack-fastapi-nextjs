@@ -7,7 +7,7 @@ export COMPOSE_ENV_FILES=backend/.env
 
 docker info >/dev/null 2>&1 || { echo "❌  Docker isn't running — start Docker Desktop and retry"; exit 1; }
 
-[ -f backend/.env ] || cp backend/.env.example backend/.env
+[ -f backend/.env ] || sed "s/^SECRET_KEY=.*/SECRET_KEY=$(openssl rand -hex 32)/" backend/.env.example > backend/.env
 
 bash scripts/install-hooks.sh
 
@@ -15,6 +15,7 @@ trap 'echo; echo "🛑  Stopping stack..."; kill "${watch_pid:-}" 2>/dev/null ||
 
 superuser=$(grep -E '^FIRST_SUPERUSER=' backend/.env | cut -d= -f2-)
 password=$(grep -E '^FIRST_SUPERUSER_PASSWORD=' backend/.env | cut -d= -f2-)
+project=$(docker compose config | sed -n 's/^name: //p')
 
 # Prints the URL a compose service is published on.
 svc_url() {
@@ -25,9 +26,27 @@ svc_url() {
   [ "$port" = "80" ] && echo "http://localhost" || echo "http://localhost:$port"
 }
 
+# Lists the published host ports that are already taken.
+busy_ports() {
+  local port holder
+  for port in $(docker compose config | sed -n 's/^ *published: "\(.*\)"$/\1/p'); do
+    (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null || continue
+    holder=$(docker ps --filter "publish=$port" --format 'container {{.Names}}')
+    [ -n "$holder" ] || holder=$(lsof -nP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null | awk 'NR==2 {print $1 " (pid " $2 ")"}') || true
+    echo "    $port → ${holder:-another process}"
+  done
+}
+
 echo "🧹  Stopping any existing stack..."
-pkill -f "compose watch" 2>/dev/null && sleep 1 || true
+pkill -f "compose -p $project watch" 2>/dev/null && sleep 1 || true
 docker compose down
+
+busy=$(busy_ports)
+if [ -n "$busy" ]; then
+  echo "❌  These ports are already in use:"
+  echo "$busy"
+  exit 1
+fi
 
 echo "🔨  Building images..."
 docker compose build --quiet || {
@@ -37,7 +56,7 @@ docker compose build --quiet || {
 
 echo "⏳  Starting stack (migrations run before the backend starts)..."
 if ! docker compose up -d --wait --wait-timeout 120; then
-  echo "❌  A service didn't become healthy:"
+  echo "❌  The stack didn't start:"
   docker compose ps
   docker compose logs --tail 40
   exit 1
@@ -52,7 +71,7 @@ echo "    Mailpit    → $(svc_url mailpit 8025)"
 echo "    Login      → ${superuser} / ${password}"
 echo
 
-docker compose watch --no-up &
+docker compose -p "$project" watch --no-up &
 watch_pid=$!
 
 docker compose logs -f --tail 0

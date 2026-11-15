@@ -3,22 +3,30 @@ name: full-stack-fastapi-nextjs
 x-postgres-image: &postgres-image postgres:18
 
 x-backend: &backend
-  image: backend:latest
+  image: ${COMPOSE_PROJECT_NAME}-backend
   build:
     context: ../backend
     dockerfile: Dockerfile
   environment:
     PROJECT_NAME: ${PROJECT_NAME:?Variable not set}
+    FRONTEND_HOST: ${FRONTEND_HOST:-}
     SECRET_KEY: ${SECRET_KEY:?Variable not set}
+    ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-}
+    PASSWORD_RESET_TOKEN_EXPIRE_MINUTES: ${PASSWORD_RESET_TOKEN_EXPIRE_MINUTES:-}
+    AUTH_MAX_FAILURES: ${AUTH_MAX_FAILURES:-}
+    AUTH_LOCK_MINUTES: ${AUTH_LOCK_MINUTES:-}
     FIRST_SUPERUSER: ${FIRST_SUPERUSER:?Variable not set}
     FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:?Variable not set}
+    EMAIL_CHANGE_TOKEN_EXPIRE_MINUTES: ${EMAIL_CHANGE_TOKEN_EXPIRE_MINUTES:-}
+    SIGNUP_TOKEN_EXPIRE_MINUTES: ${SIGNUP_TOKEN_EXPIRE_MINUTES:-}
     SMTP_HOST: ${SMTP_HOST:?Variable not set}
     SMTP_PORT: ${SMTP_PORT:?Variable not set}
     SMTP_TLS: ${SMTP_TLS:?Variable not set}
-    SMTP_SSL: ${SMTP_SSL:?Variable not set}
-    SMTP_USER: ${SMTP_USER?Variable not set}
-    SMTP_PASSWORD: ${SMTP_PASSWORD?Variable not set}
+    SMTP_SSL: ${SMTP_SSL:-}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     EMAILS_FROM_EMAIL: ${EMAILS_FROM_EMAIL:?Variable not set}
+    EMAILS_FROM_NAME: ${EMAILS_FROM_NAME:-}
     DATABASE_URL: postgresql://app:${APP_DB_PASSWORD:?Variable not set}@db:5432/app
     SENTRY_DSN: ${SENTRY_DSN:-}
     OPENAI_API_KEY: ${OPENAI_API_KEY:-}
@@ -105,7 +113,7 @@ services:
       - traefik.http.routers.backend-auth.priority=1000
 
   frontend:
-    image: frontend:latest
+    image: ${COMPOSE_PROJECT_NAME}-frontend
     depends_on:
       - backend
     environment:

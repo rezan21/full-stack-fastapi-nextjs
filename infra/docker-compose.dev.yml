@@ -65,8 +65,6 @@ services:
       context: ../frontend
       dockerfile: Dockerfile
       target: dev
-    environment:
-      NODE_ENV: "development"
     develop:
       watch:
         - action: sync
@@ -92,7 +90,7 @@ services:
 
   frontend-e2e:
     profiles: ["test"]
-    image: frontend-e2e:latest
+    image: ${COMPOSE_PROJECT_NAME}-frontend-e2e
     build:
       context: ../frontend
       dockerfile: Dockerfile
@@ -110,7 +108,7 @@ services:
 
   e2e-seed:
     profiles: ["test"]
-    image: backend:latest
+    image: ${COMPOSE_PROJECT_NAME}-backend
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -134,8 +132,6 @@ services:
     build:
       context: ../frontend
       dockerfile: Dockerfile.playwright
-      args:
-        - NODE_ENV=production
     ipc: host
     network_mode: "service:frontend-e2e"
     depends_on:

@@ -36,6 +36,7 @@ dev = [
     "coverage<8.0.0,>=7.4.3",
     "python-dotenv>=1.2.3",
     "pytest-asyncio>=1.4.0",
+    "pyyaml>=6.0.3",
 ]
 
 [tool.hatch.build.targets.wheel]

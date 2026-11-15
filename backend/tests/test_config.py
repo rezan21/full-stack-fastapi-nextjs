@@ -43,9 +43,9 @@ def development(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.usefixtures("development")
-def test_a_placeholder_secret_only_warns_in_development() -> None:
-    with pytest.warns(UserWarning, match="SECRET_KEY"):
-        auth_with(SECRET_KEY="changethis")
+@pytest.mark.filterwarnings("error")
+def test_a_placeholder_secret_is_accepted_in_development() -> None:
+    assert auth_with(SECRET_KEY="changethis").SECRET_KEY == "changethis"
 
 
 @pytest.mark.usefixtures("production")
@@ -74,9 +74,9 @@ def test_the_database_url_always_uses_the_psycopg_driver(scheme: str) -> None:
 
 
 @pytest.mark.usefixtures("development")
-def test_a_short_secret_key_only_warns_in_development() -> None:
-    with pytest.warns(UserWarning, match="at least 32 characters"):
-        auth_with(SECRET_KEY="too-short")
+@pytest.mark.filterwarnings("error")
+def test_a_short_secret_key_is_accepted_in_development() -> None:
+    assert auth_with(SECRET_KEY="too-short").SECRET_KEY == "too-short"
 
 
 @pytest.mark.usefixtures("production")

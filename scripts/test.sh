@@ -5,7 +5,8 @@ set -e
 
 export COMPOSE_FILE=infra/docker-compose.yml:infra/docker-compose.dev.yml
 export COMPOSE_ENV_FILES=backend/.env
-export COMPOSE_PROJECT_NAME=full-stack-fastapi-nextjs-test
+COMPOSE_PROJECT_NAME="$(docker compose config | sed -n 's/^name: //p')-test"
+export COMPOSE_PROJECT_NAME
 export DB_PORT=55432
 
 set -a

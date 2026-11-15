@@ -28,6 +28,8 @@ To iterate on one side directly instead, run `uv run fastapi dev` (from `backend
 
 Settings live in `backend/.env`, and `backend/.env.example` lists them. Change the secrets and passwords before deploying anywhere. The AI chat turns on when an OpenAI API key is set.
 
+To start a project from this template, change `name` in `infra/docker-compose.yml`. Containers, volumes and images are named after it, so projects with different names share none of them.
+
 ## API contract
 
 The backend's Pydantic models are the source of truth. After changing them or any route, regenerate the OpenAPI spec and the typed frontend client:
@@ -46,7 +48,7 @@ The frontend calls the API only through the generated client, and the pre-commit
 
 - Backend: `bash scripts/test.sh` (from the project root).
 - Frontend unit tests: `bun run test:unit` (from `frontend/`).
-- Frontend end-to-end: `docker compose run --rm playwright bunx playwright test`.
+- Frontend end-to-end: `docker compose -f infra/docker-compose.yml -f infra/docker-compose.dev.yml --env-file backend/.env run --rm playwright bunx playwright test`.
 
 ## Deployment
 

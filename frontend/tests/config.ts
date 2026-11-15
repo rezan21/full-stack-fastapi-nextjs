@@ -20,3 +20,4 @@ export const e2eAdminEmail = "e2e-admin@example.com"
 export const e2eUserEmail = "e2e-user@example.com"
 export const e2eUserName = "E2E User"
 export const e2ePassword = getEnvVar("E2E_PASSWORD")
+export const mailpitHost = process.env.MAILPIT_HOST ?? "http://localhost:8025"

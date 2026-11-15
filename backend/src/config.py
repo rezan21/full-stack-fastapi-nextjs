@@ -1,4 +1,3 @@
-import warnings
 from typing import Literal, Self
 
 from pydantic import HttpUrl, PostgresDsn, field_validator, model_validator
@@ -32,27 +31,19 @@ class Config(BaseSettings):
 
     def check_default_secret(self, var_name: str, value: str | None) -> None:
         """Check that a secret is not the placeholder value."""
-        if value == "changethis":
-            message = (
+        if value == "changethis" and self.FASTAPI_ENV != "development":
+            raise ValueError(
                 f'The value of {var_name} is "changethis", '
-                "for security, please change it, at least for deployments."
+                "for security, please change it."
             )
-            if self.FASTAPI_ENV == "development":
-                warnings.warn(message, stacklevel=1)
-            else:
-                raise ValueError(message)
 
     def check_secret_length(self, var_name: str, value: str) -> None:
         """Check that a secret is long enough to sign tokens with."""
-        if len(value) < MIN_SECRET_LENGTH:
-            message = (
+        if len(value) < MIN_SECRET_LENGTH and self.FASTAPI_ENV != "development":
+            raise ValueError(
                 f"The value of {var_name} must be at least "
                 f"{MIN_SECRET_LENGTH} characters long."
             )
-            if self.FASTAPI_ENV == "development":
-                warnings.warn(message, stacklevel=1)
-            else:
-                raise ValueError(message)
 
     @model_validator(mode="after")
     def _enforce_non_default_secrets(self) -> Self:
