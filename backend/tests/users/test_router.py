@@ -342,6 +342,7 @@ async def user_with_headers(
             email=random_email(), full_name=random_lower_string(), password=password
         ),
     )
+    await db.commit()
     headers = await user_authentication_headers(
         client=client, email=user.email, password=password
     )
@@ -677,6 +678,7 @@ async def test_an_email_change_fails_when_the_address_was_taken_meanwhile(
             email=new_email, full_name=random_lower_string(), password="password123"
         ),
     )
+    await db.commit()
 
     r = await client.post(
         f"{settings.API_V1_STR}/users/confirm-email",

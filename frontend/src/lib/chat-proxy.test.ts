@@ -109,6 +109,35 @@ describe("who may start a run", () => {
     expect(requests).toHaveLength(0)
   })
 
+  test("stops reading a body sent without a length once it passes the size limit", async () => {
+    const requests = stubFetch(() => sse("data: {}\n\n"))
+    const chunk = new TextEncoder().encode("x".repeat(MAX_BODY_BYTES / 4))
+    let sent = 0
+    let cancelled = false
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (++sent > 8) return controller.close()
+        controller.enqueue(chunk)
+      },
+      cancel() {
+        cancelled = true
+      },
+    })
+    const request = new Request(`${SELF}${CHAT_RUN_URL}`, {
+      method: "POST",
+      headers: {
+        origin: SELF,
+        host: "localhost:3000",
+        "content-type": "application/json",
+      },
+      body,
+      duplex: "half",
+    } as RequestInit)
+    expect((await proxyChatRun(request)).status).toBe(413)
+    expect(cancelled).toBe(true)
+    expect(requests).toHaveLength(0)
+  })
+
   test("refuses a message over the length limit and says why", async () => {
     const requests = stubFetch(() => sse("data: {}\n\n"))
     const long = "x".repeat(CHAT_MESSAGE_MAX_LENGTH + 1)

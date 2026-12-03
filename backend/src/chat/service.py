@@ -67,8 +67,6 @@ async def create_conversation(
     """Start a conversation for the user."""
     conversation = Conversation(owner_id=owner_id)
     session.add(conversation)
-    await session.commit()
-    await session.refresh(conversation)
     return conversation
 
 
@@ -199,7 +197,6 @@ async def count_run(
             .returning(col(ChatUsage.runs))
         )
     ).first()
-    await session.commit()
     if counted is None:
         raise ChatQuotaExceeded(ceil((start + QUOTA_WINDOW - now).total_seconds()))
 
@@ -209,7 +206,6 @@ async def count_turn(session: AsyncSession, conversation: Conversation) -> None:
     await count_run(session, conversation.owner_id)
     conversation.updated_at = get_datetime_utc()
     session.add(conversation)
-    await session.commit()
 
 
 async def start_run(
@@ -258,7 +254,6 @@ async def start_message_run(
     if conversation.title is None:
         conversation.title = conversation_title(text)
     session.add(conversation)
-    await session.commit()
     return agent_streaming.build_run_input(
         str(conversation.id), body.run_id, [message], tools
     )

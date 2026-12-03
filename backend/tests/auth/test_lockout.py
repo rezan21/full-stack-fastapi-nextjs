@@ -24,6 +24,7 @@ async def make_user(db: AsyncSession) -> tuple[str, str]:
         session=db,
         user_create=UserCreate(email=email, full_name="Test User", password=password),
     )
+    await db.commit()
     return email, password
 
 

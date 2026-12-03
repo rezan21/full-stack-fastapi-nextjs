@@ -60,5 +60,7 @@ async def prepare_run(
     conversation: RunConversation,
     agent: AgentDep,
 ) -> RunAgentInput:
-    """Check a run request and build the input the agent is given."""
-    return await chat_service.start_run(session, conversation, body, agent)
+    """Check a run request, store it and build the input the agent is given."""
+    run_input = await chat_service.start_run(session, conversation, body, agent)
+    await session.commit()
+    return run_input

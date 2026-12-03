@@ -16,6 +16,8 @@ from src.items import router as items_router
 from src.users import router as users_router
 from src.utils import event_scrubber
 
+MAX_BODY_BYTES = 1024 * 1024
+
 logging.basicConfig(level=logging.INFO)
 
 
@@ -50,6 +52,7 @@ def build_app(*, docs: bool) -> FastAPI:
         redoc_url="/redoc" if docs else None,
         generate_unique_id_function=custom_generate_unique_id,
         lifespan=agent_runtime.lifespan,
+        max_body_size=MAX_BODY_BYTES,
     )
     app.add_middleware(
         CORSMiddleware,

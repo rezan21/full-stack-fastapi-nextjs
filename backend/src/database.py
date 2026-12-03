@@ -12,9 +12,10 @@ SessionFactory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commi
 
 
 async def get_db() -> AsyncGenerator[AsyncSession]:
-    """Yield a database session."""
+    """Yield a database session and commit what the request wrote."""
     async with SessionFactory() as session:
         yield session
+        await session.commit()
 
 
-SessionDep = Annotated[AsyncSession, Depends(get_db)]
+SessionDep = Annotated[AsyncSession, Depends(get_db, scope="function")]

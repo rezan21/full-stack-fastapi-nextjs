@@ -13,6 +13,7 @@ paths:
 - Mutations use Server Actions where possible. Use a Route Handler when the response has to be streamed (such as SSE) or when a public API surface is needed. Keep it thin: authenticate, validate with the generated schema, and forward through `lib/`. Next.js checks the `Origin` header for Server Actions only, so a Route Handler that acts on the session cookie checks it itself.
 - Set caching/revalidation (`revalidate`, `dynamic`, fetch cache options) explicitly, don't rely on defaults.
 - Validate all input in Route Handlers/Server Actions; never trust client-submitted data.
+- A Route Handler that reads a request body streams it against a size cap and stops at the cap. Next.js sets no limit on a Route Handler's body.
 - Never import server-only env vars into client-bundled code; respect `NEXT_PUBLIC_` boundaries.
 
 ## React
@@ -51,6 +52,7 @@ paths:
 ## Business Logic & Data
 
 - Components render; business rules live in plain functions outside the component.
+- Imports point down: routes in `app/` use components, actions and `lib/`, and nothing else imports from `app/`. Biome fails an `@/app` import from `components/`, `lib/`, `hooks/` or `actions/`.
 - Data access (fetch, SDK calls) lives in `lib/`, never inline in components. Server Actions live in `actions/` and stay thin: they call `lib/` through the shared wrappers and revalidate, nothing more.
 - Derived data is computed in a named function/hook, not inline via nested ternaries or chained `.filter().map()`.
 - Components reach the server through Server Components (reads) and Server Actions (writes); custom hooks wrap browser-only APIs such as the clipboard, media queries and toasts.

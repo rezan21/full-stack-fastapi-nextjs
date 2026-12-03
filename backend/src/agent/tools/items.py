@@ -137,6 +137,7 @@ async def create_item(
         item = await items_service.create_item(
             session, item_in, runtime.context.user_id
         )
+        await session.commit()
     return changed(f"Added “{item.title}”.", item)
 
 
@@ -182,6 +183,7 @@ async def update_item(
             return NO_SUCH_ITEM
         previous_title = item.title
         item = await items_service.update_item(session, item, item_in)
+        await session.commit()
     message = (
         f"Renamed “{previous_title}” to “{item.title}”."
         if item.title != previous_title
@@ -210,6 +212,7 @@ async def delete_item(item_id: ItemId, runtime: ToolRuntime[AgentContext]) -> st
         if item is None:
             return NO_SUCH_ITEM
         await items_service.delete_item(session, item)
+        await session.commit()
     return changed(f"Deleted “{title}”.")
 
 

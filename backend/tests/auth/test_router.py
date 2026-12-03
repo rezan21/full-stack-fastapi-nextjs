@@ -200,6 +200,7 @@ async def test_reset_password(client: AsyncClient, db: AsyncSession) -> None:
         is_superuser=False,
     )
     user = await create_user(session=db, user_create=user_create)
+    await db.commit()
     token = generate_password_reset_token(
         email=email, hashed_password=user.hashed_password
     )
@@ -231,6 +232,7 @@ async def new_user_with_reset_token(db: AsyncSession) -> tuple[User, str]:
             password=random_lower_string(),
         ),
     )
+    await db.commit()
     token = generate_password_reset_token(
         email=user.email, hashed_password=user.hashed_password
     )
@@ -297,6 +299,7 @@ async def test_login_inactive_user_is_rejected(
             email=email, full_name="Test User", password=password, is_active=False
         ),
     )
+    await db.commit()
 
     r = await client.post(
         f"{settings.API_V1_STR}/login/access-token",
@@ -418,6 +421,7 @@ async def test_logout_retires_every_token_of_the_user(
         session=db,
         user_create=UserCreate(email=email, full_name="Test User", password=password),
     )
+    await db.commit()
     first = await user_authentication_headers(
         client=client, email=email, password=password
     )
@@ -449,6 +453,7 @@ async def test_resetting_the_password_retires_existing_tokens(
         session=db,
         user_create=UserCreate(email=email, full_name="Test User", password=password),
     )
+    await db.commit()
     headers = await user_authentication_headers(
         client=client, email=email, password=password
     )

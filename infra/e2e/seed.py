@@ -26,6 +26,7 @@ async def seed() -> None:
                     is_superuser=is_superuser,
                 ),
             )
+        await session.commit()
 
 
 asyncio.run(seed())

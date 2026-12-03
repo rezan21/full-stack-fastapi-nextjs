@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import emails
-from jinja2 import Template
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src.config import settings
 from src.notifications.config import notifications_settings
@@ -14,14 +14,16 @@ from src.utils import describe_duration
 SMTP_TIMEOUT_SECONDS = 10
 TEMPLATES_DIR = Path(__file__).parents[2] / "templates" / "email"
 
+templates = Environment(
+    loader=FileSystemLoader(TEMPLATES_DIR), autoescape=select_autoescape()
+)
+
 logger = logging.getLogger(__name__)
 
 
 def render_email_template(*, template_name: str, context: dict[str, Any]) -> str:
     """Render an email template with the context."""
-    template_str = (TEMPLATES_DIR / template_name).read_text()
-    html_content: str = Template(template_str).render(context)
-    return html_content
+    return templates.get_template(template_name).render(context)
 
 
 def send_email(
