@@ -62,6 +62,38 @@
       "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     },
     {
+      "includes": [
+        "**/src/components/**",
+        "**/src/lib/**",
+        "**/src/hooks/**",
+        "**/src/actions/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "radix-ui": "The app uses Base UI (@base-ui/react), not Radix."
+                },
+                "patterns": [
+                  {
+                    "group": ["@radix-ui/*", "radix-ui/*"],
+                    "message": "The app uses Base UI (@base-ui/react), not Radix."
+                  },
+                  {
+                    "group": ["@/app", "@/app/**"],
+                    "message": "Only routes import from app."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/src/components/**/*.tsx"],
       "linter": {
         "rules": {

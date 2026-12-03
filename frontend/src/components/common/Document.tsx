@@ -1,7 +1,7 @@
 import { Geist } from "next/font/google"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
-import "@/app/globals.css"
+import "@/styles/globals.css"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 
