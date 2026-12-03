@@ -27,6 +27,25 @@ function isSameOrigin(request: Request) {
   }
 }
 
+// Reads the request body as text, or returns null once it passes the size limit.
+async function readText(request: Request): Promise<string | null> {
+  if (!request.body) return ""
+  const reader = request.body.getReader()
+  const decoder = new TextDecoder()
+  let size = 0
+  let text = ""
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) return text + decoder.decode()
+    size += value.byteLength
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel()
+      return null
+    }
+    text += decoder.decode(value, { stream: true })
+  }
+}
+
 // Reads the request's JSON body, or returns the response that refuses it.
 async function readRun(request: Request) {
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
@@ -34,10 +53,8 @@ async function readRun(request: Request) {
   }
   const length = Number(request.headers.get("content-length") ?? 0)
   if (length > MAX_BODY_BYTES) return refuse(413, "The message is too large.")
-  const text = await request.text()
-  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) {
-    return refuse(413, "The message is too large.")
-  }
+  const text = await readText(request)
+  if (text === null) return refuse(413, "The message is too large.")
   const run = chatRunSchema.safeParse(parseJson(text))
   if (run.success) return run.data
   const [issue] = run.error.issues
