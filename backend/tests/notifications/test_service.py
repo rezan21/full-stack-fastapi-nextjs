@@ -4,7 +4,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src.notifications.config import notifications_settings
-from src.notifications.service import logger, send_email, send_notice_email
+from src.notifications.service import (
+    logger,
+    render_email_template,
+    send_email,
+    send_notice_email,
+)
 
 
 def send_with(monkeypatch: pytest.MonkeyPatch, **overrides: object) -> MagicMock:
@@ -102,3 +107,13 @@ def test_a_notice_that_cannot_be_sent_is_logged_not_raised() -> None:
         send_notice_email(email_to="to@example.com", subject="Hi", message="Hello")
 
     log_exception.assert_called_once()
+
+
+def test_a_value_in_an_email_is_shown_as_text_not_markup() -> None:
+    html = render_email_template(
+        template_name="notice.html",
+        context={"project_name": "App", "username": "Ada", "message": "<b>hi</b>"},
+    )
+
+    assert "&lt;b&gt;hi&lt;/b&gt;" in html
+    assert "<b>hi</b>" not in html
