@@ -33,6 +33,7 @@ async def database() -> AsyncGenerator[None]:
     await setup_agent_tables()
     async with SessionFactory() as session:
         await init_db(session)
+        await session.commit()
     yield
     async with SessionFactory() as session:
         await session.exec(delete(Item))

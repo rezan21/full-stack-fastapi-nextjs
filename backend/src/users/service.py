@@ -29,8 +29,7 @@ async def create_user(*, session: AsyncSession, user_create: UserCreate) -> User
         user_create, update={"hashed_password": hashed_password}
     )
     session.add(db_obj)
-    await session.commit()
-    await session.refresh(db_obj)
+    await session.flush()
     return db_obj
 
 
@@ -76,7 +75,7 @@ async def request_email_change(
 
 
 def revoke_tokens(user: User) -> None:
-    """Retire every token issued to the user; the caller commits."""
+    """Retire every token issued to the user."""
     user.token_version += 1
 
 
@@ -91,7 +90,6 @@ async def complete_signup(*, session: AsyncSession, token: str, password: str) -
     try:
         return await create_user(session=session, user_create=user_create)
     except IntegrityError:
-        await session.rollback()
         raise InvalidToken()
 
 
@@ -99,8 +97,6 @@ async def update_user(session: AsyncSession, user: User, user_in: UserUpdateMe) 
     """Apply the fields the user sent."""
     user.sqlmodel_update(user_in.model_dump(exclude_unset=True))
     session.add(user)
-    await session.commit()
-    await session.refresh(user)
     return user
 
 
@@ -120,9 +116,8 @@ async def confirm_email_change(*, session: AsyncSession, token: str) -> tuple[st
     revoke_tokens(user)
     session.add(user)
     try:
-        await session.commit()
+        await session.flush()
     except IntegrityError:
-        await session.rollback()
         raise InvalidToken()
     return previous_email, user.email
 
@@ -138,8 +133,6 @@ async def change_password(
     )
     revoke_tokens(user)
     session.add(user)
-    await session.commit()
-    await session.refresh(user)
 
 
 def ensure_deletable(user: User) -> None:
@@ -151,7 +144,6 @@ def ensure_deletable(user: User) -> None:
 async def delete_user(session: AsyncSession, user: User) -> None:
     """Delete the user."""
     await session.delete(user)
-    await session.commit()
 
 
 def send_signup_email(*, email_to: str, full_name: str) -> None:

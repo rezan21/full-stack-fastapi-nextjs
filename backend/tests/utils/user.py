@@ -28,6 +28,7 @@ async def create_random_user(db: AsyncSession) -> User:
         email=email, full_name=random_lower_string(), password=password
     )
     user = await users_service.create_user(session=db, user_create=user_in)
+    await db.commit()
     return user
 
 
@@ -53,7 +54,7 @@ async def authentication_token_from_email(
     else:
         user.hashed_password = get_password_hash(password)
         db.add(user)
-        await db.commit()
+    await db.commit()
 
     return await user_authentication_headers(
         client=client, email=email, password=password

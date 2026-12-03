@@ -77,6 +77,7 @@ async def test_authenticate_user_with_bcrypt_upgrades_to_argon2(
     assert authenticated_user
     assert authenticated_user.email == email
 
+    await db.commit()
     await db.refresh(authenticated_user)
 
     assert authenticated_user.hashed_password.startswith("$argon2")

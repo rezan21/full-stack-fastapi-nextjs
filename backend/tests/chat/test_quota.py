@@ -59,6 +59,7 @@ async def test_the_quota_is_shared_across_sessions(db: AsyncSession) -> None:
     user = await create_random_user(db)
     for _ in range(2):
         await chat_service.count_run(db, user.id, LATER_IN_THE_HOUR)
+    await db.commit()
 
     async with SessionFactory() as other_worker:
         await chat_service.count_run(other_worker, user.id, LATER_IN_THE_HOUR)

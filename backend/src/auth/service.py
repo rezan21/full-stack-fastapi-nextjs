@@ -89,7 +89,6 @@ async def clear_failures(session: AsyncSession, email: str) -> None:
     await session.exec(
         delete(AuthThrottle).where(col(AuthThrottle.key) == throttle_key(email))
     )
-    await session.commit()
 
 
 async def require_current_password(
@@ -122,8 +121,6 @@ async def authenticate(
     if updated_password_hash:
         db_user.hashed_password = updated_password_hash
         session.add(db_user)
-        await session.commit()
-        await session.refresh(db_user)
     return db_user
 
 
@@ -154,7 +151,6 @@ async def logout(session: AsyncSession, user: User) -> None:
     """Sign the user out everywhere by retiring their tokens."""
     users_service.revoke_tokens(user)
     session.add(user)
-    await session.commit()
 
 
 async def reset_password(session: AsyncSession, token: str, new_password: str) -> None:
@@ -173,7 +169,6 @@ async def reset_password(session: AsyncSession, token: str, new_password: str) -
     user.hashed_password = await run_in_threadpool(get_password_hash, new_password)
     users_service.revoke_tokens(user)
     session.add(user)
-    await session.commit()
     await clear_failures(session, user.email)
 
 

@@ -463,6 +463,7 @@ async def test_deleting_the_account_removes_its_conversations_and_their_history(
         session=db,
         user_create=UserCreate(email=email, full_name="Chatter", password=password),
     )
+    await db.commit()
     headers = await user_authentication_headers(
         client=client, email=email, password=password
     )
@@ -605,6 +606,7 @@ async def test_deleting_the_account_removes_the_transcript_too(
         session=db,
         user_create=UserCreate(email=email, full_name="Chatter", password=password),
     )
+    await db.commit()
     headers = await user_authentication_headers(
         client=client, email=email, password=password
     )

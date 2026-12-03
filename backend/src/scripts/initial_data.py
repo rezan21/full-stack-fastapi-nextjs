@@ -37,6 +37,7 @@ async def init() -> None:
     """Create the initial data."""
     async with SessionFactory() as session:
         await init_db(session)
+        await session.commit()
 
 
 def main() -> None:
